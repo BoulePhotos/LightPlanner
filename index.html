@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light Planner: Master Reference</title>
+    <link rel="icon" href="data:,">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/examples/": "https://unpkg.com/three@0.128.0/examples/",
+                "html2canvas": "https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.esm.js"
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="js/main.js"></script>
+</head>
+<body class="tool-only">
+
+<main class="tool-only-page">
+    <section class="tool-section">
+        <div class="tool-layout">
+            <div id="sidebar">
+                <div class="sidebar-content">
+                    <div class="header">
+                        <div class="logo">
+                            <h1 class="logo-title">Light Planner</h1>
+                            <div class="logo-subtitle">Master Reference Edition</div>
+                        </div>
+                        <div class="header-actions">
+                            <button id="theme-toggle" class="btn btn-icon" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+                                <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+                                </svg>
+                                <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="4"/>
+                                    <path d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.07-7.07-1.41 1.41M8.34 15.66l-1.41 1.41m0-10.6 1.41 1.41m7.32 7.32 1.41 1.41"/>
+                                </svg>
+                            </button>
+                            <button class="btn btn-icon btn-settings" onclick="toggleSettingsWindow()" title="Camera Settings">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="M12 1v6m0 6v6m4.22-13.22l4.24 4.24M1.54 1.54l4.24 4.24M1 12h6m6 0h6m-13.22 4.22l-4.24 4.24M18.46 18.46l-4.24 4.24"/>
+                                </svg>
+                            </button>
+                            <button class="btn btn-export" onclick="handleExportClick(event)" title="Export 2D view as JPG">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mobile-view-switch">
+                        <button id="btn-tips" class="mobile-view-btn active" onclick="switchMobileView('tips')">Tips</button>
+                        <button id="btn-renderer" class="mobile-view-btn" onclick="switchMobileView('renderer')">Renderer</button>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="focal-control">
+                            <div class="focal-label">Focal Length</div>
+                            <div class="row">
+                                <div class="slider-container grow">
+                                     <input type="range" id="lensSlider" min="16" max="200" value="50" oninput="updateLens(this.value)">
+                                     <div id="lensMarker" style="left: 18%;"></div>
+                                </div>
+                                <span id="lensValue" class="value-pill value-pill--lens">50mm</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="cam-controls-3d">
+                        <label class="label-accent">Camera Controls</label>
+                        <div class="pov-wrapper">
+                            <button id="btn-pov" class="btn-pov" onclick="togglePov()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                View Through Lens
+                            </button>
+                        </div>
+                        <div class="sub-toggle">
+                            <input type="checkbox" id="wallToggle" onchange="toggleWall(this.checked)" checked>
+                            <label for="wallToggle">Show Backdrop Wall</label>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group" id="manual-add-controls">
+                        <label>Manual Add</label>
+                        <div class="btn-row">
+                            <button class="btn btn-model" onclick="addModel()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                                Model
+                            </button>
+                            <button class="btn btn-art" onclick="addLight('artificial', 'standard')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                                </svg>
+                                Artificial
+                            </button>
+                            <button class="btn btn-nat" onclick="addLight('natural', 'window')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="5"/>
+                                    <line x1="12" y1="1" x2="12" y2="3"/>
+                                    <line x1="12" y1="21" x2="12" y2="23"/>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                    <line x1="1" y1="12" x2="3" y2="12"/>
+                                    <line x1="21" y1="12" x2="23" y2="12"/>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                                </svg>
+                                Natural
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="control-group scene-overview" id="scene-overview">
+                        <label>Scene Overview</label>
+                        <div id="scene-overview-list" class="scene-overview-list"></div>
+                    </div>
+
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn-clear-tiny" onclick="clearStudio()">× Clear All</button>
+                </div>
+            </div>
+
+            <div id="viewport">
+                <div id="export-title" class="export-title">Lighting Setup</div>
+                <div class="mobile-viewport-toggle">
+                    <div class="mobile-view-switch">
+                        <button id="btn-tips-viewport" class="mobile-view-btn" onclick="switchMobileView('tips')">Tips</button>
+                        <button id="btn-renderer-viewport" class="mobile-view-btn active" onclick="switchMobileView('renderer')">Renderer</button>
+                    </div>
+                </div>
+                
+                <div id="studio"><div id="backdrop-2d"></div></div>
+                
+                <div id="render-container"><div id="pov-camera-hud"></div></div>
+
+                <div id="measure-hud">
+                    <div class="hud-title">DISTANCES</div>
+                    <div id="hud-content">
+                        <div class="hud-row">Waiting for objects...</div>
+                    </div>
+                </div>
+
+                <div id="camera-settings-hud">
+                    <div class="hud-title">CAMERA SETTINGS</div>
+                    <div id="camera-hud-content">
+                        <div class="hud-row">Waiting for camera...</div>
+                    </div>
+                </div>
+            </div>
+
+            <aside id="right-panel">
+                <div class="right-panel-content">
+                    <div id="panel-light" class="context-panel panel-light">
+                        <label class="label-selected">Light Properties</label>
+                        
+                        <div class="prop-grid">
+                            <span class="prop-label">Modifier:</span>
+                            <select id="modSelect" onchange="updateModifier(this.value)"></select>
+                        </div>
+                        
+                        <div class="prop-grid">
+                            <span class="prop-label">Height:</span>
+                            <select id="heightSelect" onchange="updateHeight(this.value)">
+                                <option value="floor">Floor (Low)</option>
+                                <option value="waist">Waist</option>
+                                <option value="chest">Chest</option>
+                                <option value="eye">Eye Level</option>
+                                <option value="high">High</option>
+                                <option value="overhead">Overhead</option>
+                            </select>
+                        </div>
+                        
+                        <div class="prop-grid">
+                            <span class="prop-label">Tilt:</span>
+                            <div class="row">
+                                <span class="tilt-arrow">↓</span>
+                                <div class="slider-container grow">
+                                     <input type="range" id="tiltSlider" min="-90" max="90" value="0" oninput="updateTilt(this.value)">
+                                     <div id="tiltMarker" style="left: 50%;"></div>
+                                </div>
+                                <span class="tilt-arrow">↑</span>
+                                <span id="tiltValue" class="value-pill">0°</span>
+                            </div>
+                        </div>
+
+                        <div class="prop-grid">
+                            <span class="prop-label">Gel Filter:</span>
+                            <select id="gelSelect" onchange="updateGel(this.value)">
+                                <option value="none">None</option>
+                                <option value="red">Red</option>
+                                <option value="orange">Orange</option>
+                                <option value="yellow">Yellow</option>
+                                <option value="green">Green</option>
+                                <option value="blue">Blue</option>
+                                <option value="purple">Purple</option>
+                                <option value="black">Black (Negative Fill)</option>
+                            </select>
+                        </div>
+
+                        <div class="prop-grid" id="door-control" style="display:none;">
+                            <span class="prop-label">Doors:</span>
+                            <input type="range" id="doorSlider" min="10" max="110" step="5" oninput="updateSpread(this.value)">
+                        </div>
+
+                        <button class="btn btn-danger" onclick="deleteSelected()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"/>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            </svg>
+                            Delete Selection
+                        </button>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Professional Setups</label>
+                        <select id="presetSelect" onchange="loadPreset(this.value)"><option value="">-- Choose Layout --</option></select>
+                    </div>
+                    
+                    <div id="info-box">Select a setup to visualize placement.</div>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+
+<!-- Settings Floating Window -->
+<div id="settings-window" class="settings-window">
+    <div class="settings-content">
+        <div class="settings-header">
+            <h3>Camera Settings</h3>
+            <button class="settings-close" onclick="toggleSettingsWindow()">×</button>
+        </div>
+        <div class="settings-body">
+            <div class="prop-grid">
+                <span class="prop-label">Sensor Size:</span>
+                <select id="sensorSelect" onchange="updateSensorSize(this.value)">
+                    <option value="0">Large Format 8x10 (0.15x)</option>
+                    <option value="1">Large Format 4x5 (0.3x)</option>
+                    <option value="2">Medium Format 6x9 (0.4x)</option>
+                    <option value="3">Medium Format 6x7 (0.5x)</option>
+                    <option value="4">Medium Format 6x6 (0.55x)</option>
+                    <option value="5">Medium Format 645 (0.6x)</option>
+                    <option value="6" selected>Full Frame (35mm)</option>
+                    <option value="7">APS-H (1.3x)</option>
+                    <option value="8">APS-C (1.5x)</option>
+                    <option value="9">APS-C (1.6x)</option>
+                    <option value="10">Four Thirds (2.0x)</option>
+                    <option value="11">1" (2.7x)</option>
+                    <option value="12">2/3" (3.9x)</option>
+                    <option value="13">1/1.7" (4.6x)</option>
+                    <option value="14">1/2.3" (5.6x)</option>
+                    <option value="15">1/3" (7.2x)</option>
+                </select>
+            </div>
+            <div class="sensor-info">
+                <div class="prop-grid">
+                    <span class="prop-label">Crop Factor:</span>
+                    <span id="cropFactorDisplay">1.0x</span>
+                </div>
+                <div class="prop-grid">
+                    <span class="prop-label">Effective Focal Length:</span>
+                    <span id="effectiveFocalDisplay">50mm</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
